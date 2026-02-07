@@ -45,7 +45,7 @@ def transcribe_with_whisper(video_url, video_id):
 def get_channel_videos(channel_url, limit=30):
     ydl_opts = {
         'quiet': True,
-        'extract_flat': True,
+        'extract_flat': 'in_playlist',  # Changed to get more metadata
         'playlistend': limit, # Limit to recent videos for prototype speed
     }
     
@@ -55,24 +55,28 @@ def get_channel_videos(channel_url, limit=30):
             info = ydl.extract_info(channel_url, download=False)
             if 'entries' in info:
                 for entry in info['entries']:
+                    if not entry:
+                        continue
                     title = entry.get('title', '')
                     # Filter by keywords
                     if any(keyword.lower() in title.lower() for keyword in KEYWORDS):
-                        # Try to get date, if missing in flat extraction, we might need to fetch it later
-                        date_str = entry.get('upload_date', 'Unknown')
+                        # Try to get date from upload_date
+                        date_str = entry.get('upload_date') or entry.get('release_date')
                         
                         # Format date to YYYY-MM-DD if possible
-                        if date_str != 'Unknown' and len(date_str) == 8:
+                        if date_str and len(str(date_str)) == 8:
+                            date_str = str(date_str)
                             formatted_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
                         else:
+                            # If still no date, try to enrich it
                             formatted_date = 'Unknown'
 
                         videos.append({
                             'id': entry['id'],
                             'title': title,
-                            'url': entry['url'],
+                            'url': entry.get('url') or f"https://www.youtube.com/watch?v={entry['id']}",
                             'date': formatted_date, 
-                            'channel': info.get('title', 'Unknown Channel')
+                            'channel': info.get('title') or info.get('channel') or 'Unknown Channel'
                         })
         except Exception as e:
             print(f"Error fetching channel {channel_url}: {e}")
@@ -159,10 +163,12 @@ def get_raw_channel_videos(channel_url, limit=20):
         channel_url += '/videos'
     
     ydl_opts = {
-        'extract_flat': True,
         'playlistend': limit,
         'quiet': True,
-        'ignoreerrors': True
+        'ignoreerrors': True,
+        'no_warnings': True,
+        'extract_flat': False,  # Get full metadata to ensure we have dates
+        'skip_download': True,
     }
     
     videos = []
@@ -173,12 +179,21 @@ def get_raw_channel_videos(channel_url, limit=20):
             if 'entries' in info:
                 for entry in info['entries']:
                     if not entry: continue
+                    
+                    # Extract and format the date
+                    date_str = entry.get('upload_date') or entry.get('release_date')
+                    if date_str and len(str(date_str)) == 8:
+                        date_str = str(date_str)
+                        formatted_date = f"{date_str[:4]}-{date_str[4:6]}-{date_str[6:]}"
+                    else:
+                        formatted_date = 'Unknown'
+                    
                     vid = {
                         'id': entry.get('id'),
                         'title': entry.get('title'),
-                        'url': entry.get('url') or f"https://www.youtube.com/watch?v={entry.get('id')}",
-                        'channel': info.get('channel') or info.get('uploader') or "Unknown",
-                        'date': 'Unknown'
+                        'url': entry.get('url') or entry.get('webpage_url') or f"https://www.youtube.com/watch?v={entry.get('id')}",
+                        'channel': entry.get('channel') or entry.get('uploader') or info.get('title') or "Unknown",
+                        'date': formatted_date
                     }
                     videos.append(vid)
     except Exception as e:
