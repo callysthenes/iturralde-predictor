@@ -1,0 +1,55 @@
+# Environment Variables
+.env
+*.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+iturralde_app/backend/venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+logs/
+server.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+dist/
+build/
+.npm
+.eslintcache
+
+# Temporary files
+temp_*.m4a
+temp_*.mp3
+debug_*.py
+test_import.py
+
+# Backup files
+*.bak
+*.backup
