@@ -45,7 +45,7 @@ class PredictionOut(BaseModel):
     id: int
     video_id: str
     company: str
-    ticker: str
+    ticker: str | None
     action: str
     price_entry: float | None
     price_exit: float | None

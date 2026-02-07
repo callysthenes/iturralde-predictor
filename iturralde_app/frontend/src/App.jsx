@@ -20,8 +20,6 @@ function App() {
   const [availableVideos, setAvailableVideos] = useState([]);
   const [loadingVideos, setLoadingVideos] = useState(false);
   const [selectedVideos, setSelectedVideos] = useState(new Set());
-  const [loadingVideos, setLoadingVideos] = useState(false);
-  const [selectedVideos, setSelectedVideos] = useState(new Set());
   // Stock Inspector State
   const [inspectTicker, setInspectTicker] = useState('');
   const [inspectData, setInspectData] = useState([]);
